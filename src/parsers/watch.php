@@ -64,7 +64,7 @@ function parse_watch_track($data)
         'videoId' => $data->videoId,
         'title' => nav($data, TITLE_TEXT),
         'length' => nav($data, 'lengthText.runs.0.text', true),
-        'thumbnail' => nav($data, THUMBNAIL),
+        'thumbnail' => nav($data, THUMBNAIL, true),
         'likeStatus' => $like_status,
         'isExplicit' => nav($data, BADGE_LABEL, true) !== null,
         'videoType' => nav($data, join('navigationEndpoint', NAVIGATION_VIDEO_TYPE), true),

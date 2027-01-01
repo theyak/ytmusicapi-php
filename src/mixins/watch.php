@@ -75,8 +75,8 @@ trait Watch
 
         $browse_ids = get_tab_browse_ids($watchNextRenderer);
 
-        $lyrics_browse_id = $browse_ids["MUSIC_PAGE_TYPE_TRACK_LYRICS"];
-        $related_browse_id = $browse_ids["MUSIC_PAGE_TYPE_TRACK_RELATED"];
+        $lyrics_browse_id = $browse_ids["MUSIC_PAGE_TYPE_TRACK_LYRICS"] ?? null;
+        $related_browse_id = $browse_ids["MUSIC_PAGE_TYPE_TRACK_RELATED"] ?? null;
 
         $results = nav($watchNextRenderer, join(TAB_CONTENT, "musicQueueRenderer.content.playlistPanelRenderer"), true);
         if (!$results) {

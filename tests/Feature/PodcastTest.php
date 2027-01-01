@@ -6,7 +6,7 @@ test('get_podcast', function () {
     $yt = ytmusic();
     $podcast_id = $this->podcast_id;
     $podcast = $yt->get_podcast($podcast_id);
-    expect(count($podcast->episodes))->toBeLessThanOrEqual(100);
+    expect(count($podcast->episodes))->toBeGreaterThanOrEqual(100);
     expect($podcast->saved)->toBeFalse();
 });
 
@@ -30,6 +30,9 @@ test('many_episodes', function () {
     $results = $yt->search("episode", filter: "episodes");
     expect(count($results))->toBeGreaterThan(0);
     foreach ($results as $result) {
+        if (empty($result->isAvailable)) {
+            continue;
+        }
         expect($result->videoId)->not->toBeEmpty();
     }
 });

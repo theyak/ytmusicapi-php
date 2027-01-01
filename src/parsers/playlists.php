@@ -67,7 +67,7 @@ function parse_playlist_header_meta($header): array {
         "title" => implode("", array_map(function($run) {
             return $run->text;
         }, $header->title->runs ?? [])),
-        "thumbnails" => nav($header, THUMBNAILS),
+        "thumbnails" => nav($header, THUMBNAILS, true),
     ];
 
     if (!empty($header->facepile)) {

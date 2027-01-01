@@ -139,7 +139,7 @@ test("get_playlist() Audio book", function($playlist_id) {
 })->with(
     [
         "OLAK5uy_nT1mL8aZvxqfIRFN9L8FgIzfvk6HUkd0I",  // Show
-        "OLAK5uy_ksLYkcnrOSKYl62uxB3ga2zfBZfCuvnJ4",  // Audiobook
+        "OLAK5uy_kIzblCjlA2EThP40umbI81GfLrDaOhp5s",  // Audiobook
     ]
 );
 
@@ -423,12 +423,12 @@ test("Big create, add to, and delete test of library", function () {
 test("create_playlist() - Using video ids", function () {
     $yt = ytbrowser();
 
-    $playlistId = $yt->create_playlist("test", "test description", "PRIVATE", [$this->videoId]);
+    $playlistId = $yt->create_playlist("test video ids", "test description", "PRIVATE", [$this->videoId]);
 
     sleep(2);
 
     $playlist = $yt->get_playlist($playlistId);
-    expect($playlist->title)->toBe("test");
+    expect($playlist->title)->toBe("test video ids");
     expect($playlist->description)->toBe("test description");
     expect($playlist->privacy)->toBe("PRIVATE");
     expect(count($playlist->tracks))->toBe(1);

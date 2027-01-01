@@ -14,3 +14,7 @@ function loadJsonFixture(string $name)
         JSON_THROW_ON_ERROR
     );
 }
+
+function dump(mixed $value) {
+    fwrite(STDERR, print_r($value, true) . PHP_EOL);
+}

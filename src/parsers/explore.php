@@ -17,7 +17,13 @@ define(
  */
 function parse_chart_song($data)
 {
-    $parsed = parse_song_flat($data, with_playlist_id: true);
+    $video_type = nav($data, join(PLAY_BUTTON," playNavigationEndpoint", NAVIGATION_VIDEO_TYPE), true);
+    if ($video_type === "MUSIC_VIDEO_TYPE_PODCAST_EPISODE") {
+        $parsed = parse_episode_flat($data);
+    } else {
+        $parsed = parse_song_flat($data, with_playlist_id: true);
+    }
+
     $parsed = (object)array_merge((array)$parsed, (array)parse_ranking($data, none_if_absent: false));
     return $parsed;
 }
@@ -46,7 +52,7 @@ function parse_chart_playlist($data)
     return (object)[
         "title" => nav($data, TITLE_TEXT),
         "playlistId" => substr(nav($data, [TITLE, NAVIGATION_BROWSE_ID]), 2),
-        "thumbnails" => nav($data, THUMBNAIL_RENDERER),
+        "thumbnails" => nav($data, THUMBNAIL_RENDERER, true),
     ];
 }
 
@@ -88,7 +94,7 @@ function parse_chart_artist($data)
         "title" => nav(get_flex_column_item($data, 0), TEXT_RUN_TEXT),
         "browseId" => nav($data, NAVIGATION_BROWSE_ID),
         "subscribers" => $subscribers,
-        "thumbnails" => nav($data, THUMBNAILS),
+        "thumbnails" => nav($data, THUMBNAILS, true),
     ];
     $parsed = array_merge($parsed, parse_ranking($data, none_if_absent: true));
     return $parsed;

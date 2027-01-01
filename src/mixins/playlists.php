@@ -50,15 +50,12 @@ trait Playlists
         $section_list = nav($response, join(TWO_COLUMN_RENDERER, "secondaryContents", SECTION));
         $playlist = [];
 
-        $playlist["owned"] = !empty($header_data->musicEditablePlaylistDetailHeaderRenderer->editHeader);
-
+        $playlist["owned"] = nav($header_data, EDITABLE_PLAYLIST_DETAIL_HEADER, true) !== null;
         if (!$playlist["owned"]) {
             $header = nav($header_data, RESPONSIVE_HEADER);
-            $playlist["id"] = nav(
-                $header,
-                join("buttons", 1, "musicPlayButtonRenderer", "playNavigationEndpoint", WATCH_PLAYLIST_ID),
-                true
-            );
+            $buttons = nav($header, "buttons", true) ?? [];
+            $play_button = find_object_by_key($buttons, "musicPlayButtonRenderer");
+            $playlist["id"] = nav($play_button, join("musicPlayButtonRenderer.playNavigationEndpoint", WATCH_PLAYLIST_ID), true);
             $playlist["privacy"] = "PUBLIC";
         } else {
             $playlist["id"] = nav($header_data, join(EDITABLE_PLAYLIST_DETAIL_HEADER, PLAYLIST_ID));
@@ -142,6 +139,7 @@ trait Playlists
 
         if ($playlistId === "LM") {
             $playlist["privacy"] = "PRIVATE";
+            $playlist["id"] = "LM";
         }
 
         $playlist = (object)$playlist;

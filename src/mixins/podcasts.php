@@ -23,7 +23,7 @@ trait Podcasts
 
         $channel = [
             "title" => nav($response, join(HEADER_MUSIC_VISUAL, TITLE_TEXT)),
-            "thumbnails" => nav($response, join(HEADER_MUSIC_VISUAL, THUMBNAILS)),
+            "thumbnails" => nav($response, join(HEADER_MUSIC_VISUAL, THUMBNAILS), true),
         ];
 
         $results = nav($response, join(SINGLE_COLUMN_TAB, SECTION_LIST));

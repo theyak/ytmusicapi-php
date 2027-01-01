@@ -185,7 +185,7 @@ function parse_albums($results)
         $album->browseId = nav($data, join(TITLE, NAVIGATION_BROWSE_ID));
         $album->playlistId = nav($data, MENU_PLAYLIST_ID, true);
         $album->title = nav($data, TITLE_TEXT);
-        $album->thumbnails = nav($data, THUMBNAIL_RENDERER);
+        $album->thumbnails = nav($data, THUMBNAIL_RENDERER, true);
         $album->isExplicit = nav($data, SUBTITLE_BADGE_LABEL, true) === "Explicit";
 
         if (isset($data->subtitle->runs)) {

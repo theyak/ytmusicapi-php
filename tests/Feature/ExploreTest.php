@@ -37,29 +37,34 @@ test('get_explore() - Premium User', function () {
         expect($item->audioPlaylistId)->toStartWith("OLA");
     }
 
-    foreach ($explore["top_songs"]["items"] as $item) {
-        $has_video_id = !empty($item->videoId);
-        $has_views_or_album = !empty($item->views) || !empty($item->album);
-        if ($has_video_id) {
-            expect($has_views_or_album)->toBeTrue();
+    foreach ($explore->top_songs->items ?? [] as $item) {
+        expect($item->videoId)->toBeTruthy();
+        expect($item->videoType)->toBeTruthy();
+
+        expect($item->views ?? $item->album ?? null)->toBeTruthy();
+
+        if ($podcast = $item->podcast ?? null) {
+            expect($podcast->id)->toBeTruthy();
+            expect($podcast->name)->toBeTruthy();
+        } else {
+            expect($item->views ?? $item->album ?? null)->toBeTruthy();
         }
     }
 
     foreach ($explore["trending"]["items"] as $item) {
-        expect($item->videoId)->not->toBeEmpty();
+        expect($item->videoId)->toBeTruthy();
         foreach ($item->artists as $artist) {
-            expect($artist->name)->not->toBeEmpty();
+            expect($artist->name)->toBeTruthy();
         }
     }
 
     foreach ($explore["trending"]["items"] as $item) {
-        expect($item->videoId)->not->toBeEmpty();
+        expect($item->videoId)->toBeTruthy();
     }
 
     foreach ($explore["top_episodes"] as $item) {
-        expect($item->duration)->not->toBeEmpty();
-        expect($item->podcast->id)->not->toBeEmpty();
-        expect($item->podcast->name)->not->toBeEmpty();
+        expect($item->duration)->toBeTruthy();
+        expect($item->podcast->id)->toBeTruthy();
+        expect($item->podcast->name)->toBeTruthy();
     }
 });
-

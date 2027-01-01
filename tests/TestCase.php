@@ -15,11 +15,11 @@ class TestCase extends BaseTestCase
 
     // Artist must be one with more than 100 albums.
     public $artistId = "UChgxarBUCnPJV871-46bJ2g";
-    public $artistName = "Elvis Presley";
+    public $artistName = "ELVIS PRESLEY";
 
     // Album
     public $albumId = "MPREb_pyQa1mky9hE";
-    public $albumTitle = "Abbey Road";
+    public $albumTitle = "Abbey Road (Remastered 2009)";
     public $albumArtist = "The Beatles";
     public $albumYear = "1969";
 
@@ -50,6 +50,13 @@ class TestCase extends BaseTestCase
     public function performThis(): void
     {
         $this->ownPlaylistId = getenv("OWN_PLAYLIST_ID");
+    }
+
+    protected function dump(mixed ...$values): void
+    {
+        foreach ($values as $value) {
+            fwrite(STDERR, print_r($value, true) . PHP_EOL);
+        }
     }
 }
 

@@ -2,6 +2,9 @@
 
 namespace Ytmusicapi;
 
+/**
+ * @param array $results
+ */
 function parse_uploaded_items($results)
 {
     $songs = [];
@@ -33,7 +36,7 @@ function parse_uploaded_items($results)
 
         $title = get_item_text($data, 0);
         $like = nav($data, MENU_LIKE_STATUS);
-        $thumbnails = isset($data->thumbnail) ? nav($data, THUMBNAILS) : null;
+        $thumbnails = nav($data, THUMBNAILS, true);
         $duration = null;
         if (isset($data->fixedColumns)) {
             $duration = nav(get_fixed_column_item($data, 0), TEXT_RUN_TEXT);

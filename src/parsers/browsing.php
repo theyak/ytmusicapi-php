@@ -30,7 +30,6 @@ function parse_mixed_content($rows)
                 $title = nav($results, join(CAROUSEL_STRAPLINE, "text"), true);
             }
 
-            $title = nav($results, join(CAROUSEL_TITLE, 'text'));
             $contents = [];
 
             foreach ($results->contents as $result) {
@@ -39,10 +38,14 @@ function parse_mixed_content($rows)
                 if ($data) {
                     $page_type = nav($data, join(TITLE, NAVIGATION_BROWSE, PAGE_TYPE), true);
                     if ($page_type === null) { // song or watch_playlist
-                        if (nav($data, NAVIGATION_WATCH_PLAYLIST_ID, true) !== null) {
+                        if (nav($data, NAVIGATION_WATCH_PLAYLIST_ID, true)) {
                             $content = parse_watch_playlist($data);
-                        } else {
+                        } else if (nav($data, NAVIGATION_VIDEO_ID, true)) {
                             $content = parse_song($data);
+                        } else {
+                            // Deleted uploads can still appear in Listen again
+                            // without a usable browse or playback destination.
+                            continue;
                         }
                     } elseif ($page_type === "MUSIC_PAGE_TYPE_ALBUM" || $page_type === "MUSIC_PAGE_TYPE_AUDIOBOOK") {
                         $content = parse_album($data);
@@ -145,7 +148,7 @@ function parse_album($result)
         'artists' => $artists,
         'browseId' => nav($result, join(TITLE, NAVIGATION_BROWSE_ID)),
         'audioPlaylistId' => parse_album_playlistid_if_exists(nav($result, THUMBNAIL_OVERLAY_NAVIGATION, true)),
-        'thumbnails' => nav($result, THUMBNAIL_RENDERER),
+        'thumbnails' => nav($result, THUMBNAIL_RENDERER, true),
         'isExplicit' => nav($result, SUBTITLE_BADGE_LABEL, true) !== null,
     ];
 
@@ -164,7 +167,7 @@ function parse_single($result)
         'resultType' => 'single',
         'title' => nav($result, TITLE_TEXT),
         'browseId' => nav($result, join(TITLE, NAVIGATION_BROWSE_ID)),
-        'thumbnails' => nav($result, THUMBNAIL_RENDERER),
+        'thumbnails' => nav($result, THUMBNAIL_RENDERER, true),
     ];
 
     return _parse_album_single_subtitle($result, $single);
@@ -183,7 +186,7 @@ function parse_song($result)
         'title' => nav($result, TITLE_TEXT),
         'videoId' => nav($result, NAVIGATION_VIDEO_ID),
         'playlistId' => nav($result, NAVIGATION_PLAYLIST_ID, true),
-        'thumbnails' => nav($result, THUMBNAIL_RENDERER)
+        'thumbnails' => nav($result, THUMBNAIL_RENDERER, true)
     ];
 
     $song = object_merge($song, parse_song_runs(nav($result, SUBTITLE_RUNS), true));
@@ -200,15 +203,23 @@ function parse_song($result)
 function parse_song_flat($data, $with_playlist_id = false)
 {
     $columns = [];
+    foreach (range(0, count($data->flexColumns) - 1) as $i) {
+        $columns[] = get_flex_column_item($data, $i);
+    }
+
+    // Podcast episodes link their title to the episode page instead of a watchEndpoint,
+    // so the playable videoId must come from the play button instead.
+    $video_id = nav($columns[0], join(TEXT_RUN, NAVIGATION_VIDEO_ID), true)
+        ?: nav($data, join(PLAY_BUTTON, 'playNavigationEndpoint', WATCH_VIDEO_ID), true);
     for ($i = 0; $i < count($data->flexColumns); $i++) {
         $columns[] = get_flex_column_item($data, $i);
     }
     $song = [
         'resultType' => 'song',
         'title' => nav($columns[0], TEXT_RUN_TEXT),
-        'videoId' => nav($columns[0], join(TEXT_RUN, NAVIGATION_VIDEO_ID), true),
+        'videoId' => $video_id,
         "videoType" => nav($data, join(PLAY_BUTTON, "playNavigationEndpoint", NAVIGATION_VIDEO_TYPE), true),
-        'thumbnails' => nav($data, THUMBNAILS),
+        'thumbnails' => nav($data, THUMBNAILS, true),
         'isExplicit' => nav($data, BADGE_LABEL, true) !== null
     ];
 
@@ -292,7 +303,7 @@ function parse_video($result)
  *  - Allows 5 items in runs for some responses
  *
  * @param object $data
- * @return PlaylistInfo[]
+ * @return PlaylistInfo
  */
 function parse_playlist($data)
 {
@@ -359,7 +370,7 @@ function parse_related_artist($data)
         'title' => nav($data, TITLE_TEXT),
         'browseId' => nav($data, join(TITLE, NAVIGATION_BROWSE_ID)),
         'subscribers' => $subscribers,
-        'thumbnails' => nav($data, THUMBNAIL_RENDERER)
+        'thumbnails' => nav($data, THUMBNAIL_RENDERER, true)
     ];
 }
 
@@ -369,6 +380,6 @@ function parse_watch_playlist($data)
         'resultType' => 'watch_playlist',
         'title' => nav($data, TITLE_TEXT),
         'playlistId' => nav($data, NAVIGATION_WATCH_PLAYLIST_ID),
-        'thumbnails' => nav($data, THUMBNAIL_RENDERER),
+        'thumbnails' => nav($data, THUMBNAIL_RENDERER, true),
     ];
 }

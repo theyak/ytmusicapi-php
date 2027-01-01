@@ -14,7 +14,7 @@ function parse_album_header($response)
     $album = new Album();
     $album->title = nav($header, TITLE_TEXT);
     $album->type = nav($header, SUBTITLE);
-    $album->thumbnails = nav($header, THUMBNAIL_CROPPED);
+    $album->thumbnails = nav($header, THUMBNAIL_CROPPED, true);
     $album->isExplicit = !!nav($header, SUBTITLE_BADGE_LABEL, true);
 
     if (isset($header->description)) {
@@ -57,7 +57,7 @@ function parse_album_header_2024($response) {
     $album = new Album();
     $album->title = nav($header, TITLE_TEXT);
     $album->type = nav($header, SUBTITLE);
-    $album->thumbnails = nav($header, THUMBNAILS);
+    $album->thumbnails = nav($header, THUMBNAILS, true);
     $album->isExplicit = !!nav($header, SUBTITLE_BADGE_LABEL, true);
 
     $runs = nav($header, join("description", DESCRIPTION_SHELF, DESCRIPTION_RUN_LIST), true);

@@ -37,7 +37,7 @@ class LyricLine
 
     /**
      * Converts lyrics in the format from the api to a more reasonable format
-     * 
+     *
      * @param object $raw_lyric The raw lyric-data returned by the mobile api.
      * @return LyricLine A LyricLine instance
      */
@@ -48,7 +48,7 @@ class LyricLine
         $start_time = (int) $cue_range->startTimeMilliseconds;
         $end_time = (int) $cue_range->endTimeMilliseconds;
         $id = (int) $cue_range->metadata->id;
-        
+
         return new self($text, $start_time, $end_time, $id);
     }
 }
@@ -62,10 +62,11 @@ class Lyrics
     public ?string $source;
     public bool $hasTimestamps = false;
 
-    public function __construct(string $lyrics, ?string $source = null)
+    public function __construct(string $lyrics, ?string $source = null, $hasTimestamps = false)
     {
         $this->lyrics = $lyrics;
         $this->source = $source;
+        $this->hasTimestamps = $hasTimestamps;
     }
 }
 
@@ -83,9 +84,10 @@ class TimedLyrics
      * @param LyricLine[] $lyrics
      * @param string|null $source
      */
-    public function __construct(array $lyrics, ?string $source = null)
+    public function __construct(array $lyrics, ?string $source = null, $hasTimestamps = true)
     {
         $this->lyrics = $lyrics;
         $this->source = $source;
+        $this->hasTimestamps = $hasTimestamps;
     }
 }

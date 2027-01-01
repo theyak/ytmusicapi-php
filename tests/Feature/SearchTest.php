@@ -40,7 +40,7 @@ test('Search top result video', function () {
     expect($results[0]->resultType)->toBe("video");
     expect($results[0]->videoId)->toBe("t5H_CewqpKA");
     expect($results[0]->artists)->toMatchArray([
-        (object)["name" => "Eminem", "id" => "UCedvOgsKFzcK3hA5taf3KoQ"], 
+        (object)["name" => "Eminem", "id" => "UCedvOgsKFzcK3hA5taf3KoQ"],
         (object)["name" => "JID", "id" => "UCRlGNubLJBgW9VRCuiUnuYw"]]
     );
 });
@@ -65,6 +65,8 @@ test('No search results should return empty array', function () {
 
     $yt = Mockery::mock(YTMusic::class)->makePartial();
     $yt->shouldReceive("_send_request")->andReturn($return);
+
+    /** @var Ytmusicapi\YTMusic $yt */
     $songs = $yt->search("Should throw");
     expect($songs)->toBeArray();
     expect($songs)->toBeEmpty();

@@ -34,7 +34,7 @@ over this library, even if needing to make a PHP wrapper around it.
 
 This package was developed and tested in PHP 8.2 and the testing library
 requires 8.1+ so I have not tested in anything lower than PHP 8.2.
-That being said, I have tried to keep the code compatible with PHP 7.4+.
+That being said, I have tried to keep the code compatible with PHP 8.0+.
 
 This package uses the [requests](https://requests.ryanmccue.info/)
 package for communication with YouTube Music.
@@ -114,15 +114,17 @@ try {
 To run tests:
 
 1. Clone the repository
-2. Setup browser authentication with `php src/setup_ytmusicapi browser`
+2. Setup browser authentication with `php src/setup-ytmusicapi browser`
 3. Run `vendor/bin/pest -v`
 
-You can run a single test file with `vendor/bin/pest -v tests/Features/testfile.php`
+You can run a single test file with `vendor/bin/pest -v tests/Feature/testfile.php`
 
 You can skip tests by adding `->skip()` to the end of a test function.
 
 You can specify limited tests by adding `->only()` to the end of test functions.
 
+To output data to the screen during tests, use `$this->dump($variable);` within unit test functions.
+Or use `fwrite(STDERR, var_dump($variable, true) . PHP_EOL);` outside of the unit test functions.
 
 ### Code
 

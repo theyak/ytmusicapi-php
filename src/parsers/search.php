@@ -225,6 +225,14 @@
             $search_result['videoType'] = $video_type;
         }
 
+        if (in_array($result_type, ['song', 'video', 'episode'])) {
+            $isAvailable = true;
+            if (!empty($data->musicItemRendererDisplayPolicy)) {
+                $isAvailable = $data->musicItemRendererDisplayPolicy !== "MUSIC_ITEM_RENDERER_DISPLAY_POLICY_GREY_OUT";
+            }
+            $search_result['isAvailable'] = $isAvailable;
+        }
+
         // Python version doesn't add videoId and videoType to albums - maybe this is a new feature of YTMusic?
         if (in_array($result_type, ['song', 'video', 'album'])) {
             $search_result['duration'] = null;
@@ -390,20 +398,23 @@
      */
     function parse_search_suggestions($results, $detailed_runs)
     {
-        if (!isset($results->contents[0]->searchSuggestionsSectionRenderer->contents)) {
-            return [];
-        }
-
-        $raw_suggestions = $results->contents[0]->searchSuggestionsSectionRenderer->contents;
+        $section = nav($results, CONTENT, true);
+        // some accounts receive a single shelf that mixes suggestions with search results
+        $raw_suggestions = nav($section, "searchSuggestionsSectionRenderer.contents", true)
+            ?: nav ($section, join(SECTION_LIST_ITEM, MUSIC_SHELF, "contents"), true)
+            ?: [];
         $suggestions = [];
 
         foreach ($raw_suggestions as $raw_suggestion) {
             $feedback_token = null;
             if (isset($raw_suggestion->historySuggestionRenderer)) {
                 $suggestion_content = $raw_suggestion->historySuggestionRenderer;
-                $feedback_token = nav($suggestion_content, 'serviceEndpoint.feedback.feedbackToken', true);
-            } else {
+                // Extract feedbackTokoe in present
+                $feedback_token = nav($suggestion_content, 'serviceEndpoint.feedbackEndpoint.feedbackToken', true);
+            } else if (property_exists($raw_suggestion, 'searchSuggestionRenderer')) {
                 $suggestion_content = $raw_suggestion->searchSuggestionRenderer;
+            } else {
+                continue;
             }
 
             $text = $suggestion_content->navigationEndpoint->searchEndpoint->query;

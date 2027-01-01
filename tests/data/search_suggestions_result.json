@@ -1,0 +1,20 @@
+{
+    "musicResponsiveListItemRenderer": {
+        "flexColumns": [
+            {
+                "musicResponsiveListItemFlexColumnRenderer": {
+                    "text": {
+                        "runs": [{"text": "Song Title"}]
+                    }
+                }
+            },
+            {
+                "musicResponsiveListItemFlexColumnRenderer": {
+                    "text": {
+                        "runs": [{"text": "Artist"}]
+                    }
+                }
+            }
+        ]
+    }
+}

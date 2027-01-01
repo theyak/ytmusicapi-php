@@ -15,6 +15,9 @@ class DescriptionElement
      */
     public $text;
 
+    /**
+     * @param string $text
+     */
     public function __construct($text)
     {
         $this->text = $text;
@@ -32,14 +35,32 @@ class Link extends DescriptionElement
      * @var string
      */
     public $url;
+
+    /**
+     * @param string $text
+     * @param string $url
+     */
+    public function __construct($text, $url) {
+        $this->text = $text;
+        $this->url = $url;
+    }
 }
 
 class Timestamp extends DescriptionElement
 {
     /**
-     * @var int
+     * @var ?int
      */
     public $seconds;
+
+    /**
+     * @param string $text
+     * @param ?int $seconds
+     */
+    public function __construct($text, $seconds) {
+        $this->text = $text;
+        $this->seconds = $seconds ? (int) $seconds : null;
+    }
 }
 
 class Description
@@ -49,6 +70,9 @@ class Description
      */
     public $elements;
 
+    /**
+     * @param DescriptionElement[] $elements
+     */
     public function __construct($elements)
     {
         $this->elements = $elements;
@@ -59,6 +83,9 @@ class Description
         return count($this->elements);
     }
 
+    /**
+     * @param int $index
+     */
     public function getItem($index)
     {
         return $this->elements[$index];
@@ -73,6 +100,9 @@ class Description
         return $text;
     }
 
+    /**
+     * @param string $item
+     */
     public function __get($item)
     {
         if ($item === "text") {
@@ -99,11 +129,11 @@ class Description
             if ($navigationEndpoint) {
                 $element = new DescriptionElement("");
                 if (!empty($navigationEndpoint->urlEndpoint)) {
-                    $element = new Link($run->text, $navigationEndpoint->urlEndpoint->url);
+                    $element = new Link(text: $run->text, url: $navigationEndpoint->urlEndpoint->url);
                 } elseif (!empty($navigationEndpoint->watchEndpoint)) {
                     $element = new Timestamp(
                         $run->text,
-                        nav($navigationEndpoint, "watchEndpoint.startTimeSeconds")
+                        nav($navigationEndpoint, "watchEndpoint.startTimeSeconds", true)
                     );
                 }
             } else {
@@ -139,7 +169,7 @@ function parse_base_header($header)
     return (object)[
         "author" => !empty($author->name) ? $author : null,
         "title" => nav($header, TITLE_TEXT),
-        "thumbnails" => nav($header, THUMBNAILS),
+        "thumbnails" => nav($header, THUMBNAILS, true),
     ];
 }
 
@@ -197,7 +227,7 @@ function parse_episode_header($header)
  */
 function parse_episode($data)
 {
-    $thumbnails = nav($data, THUMBNAILS);
+    $thumbnails = nav($data, THUMBNAILS, true);
 
     $date = nav($data, SUBTITLE, true);
     $duration = nav($data, join("playbackProgress", PROGRESS_RENDERER, DURATION_TEXT), true);
@@ -244,7 +274,7 @@ function parse_episode_flat($data)
 /**
  * Parses a single podcast under "Podcasts" on a channel or library page
  *
- * @param object $results
+ * @param object $data
  * @return PodcastShelfItem
  */
 function parse_podcast($data) {
@@ -254,7 +284,7 @@ function parse_podcast($data) {
     $shelf->channel = parse_id_name(nav($data, join(SUBTITLE_RUNS, 0), true));
     $shelf->browseId = nav($data, join(TITLE, NAVIGATION_BROWSE_ID));
     $shelf->podcastId = nav($data, THUMBNAIL_OVERLAY, true);
-    $shelf->thumbnails = nav($data, THUMBNAIL_RENDERER);
+    $shelf->thumbnails = nav($data, THUMBNAIL_RENDERER, true);
 
     return $shelf;
 }

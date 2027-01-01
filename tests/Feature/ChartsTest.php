@@ -38,12 +38,9 @@ test('get_charts() with browser.json', function () {
     $charts = $yt->get_charts("IN");
     if ($account->is_premium) {
         expect(count($charts))->toBe(5);
-        expect(array_keys($charts))->toBe(["countries", "daily", "weekly", "genres", "artists"]);
+        expect(array_keys($charts))->toBe(["countries", "daily", "weekly", "languages", "artists"]);
     } else {
         expect(count($charts))->toBe(4);
         expect(array_keys($charts))->toBe(["countries", "videos", "languages", "artists"]);
     }
-})->only();
-
-
-
+});

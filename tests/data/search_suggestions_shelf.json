@@ -1,0 +1,45 @@
+{
+    "contents": [
+        {
+            "sectionListRenderer": {
+                "contents": [
+                    {
+                        "musicShelfRenderer": {
+                            "contents": [
+                                {
+                                    "historySuggestionRenderer": {
+                                        "suggestion": {"runs": [{"text": "faded"}]},
+                                        "navigationEndpoint": {"searchEndpoint": {"query": "faded"}},
+                                        "serviceEndpoint": {"feedbackEndpoint": {"feedbackToken": "token"}}
+                                    }
+                                },
+                                {
+                                    "searchSuggestionRenderer": {
+                                        "suggestion": {"runs": [{"text": "faded remix"}]},
+                                        "navigationEndpoint": {"searchEndpoint": {"query": "faded remix"}}
+                                    }
+                                },
+                                {
+                                    "musicResponsiveListItemRenderer": {
+                                        "flexColumns": [
+                                            {
+                                                "musicResponsiveListItemFlexColumnRenderer": {
+                                                    "text": {"runs": [{"text": "Song Title"}]}
+                                                }
+                                            },
+                                            {
+                                                "musicResponsiveListItemFlexColumnRenderer": {
+                                                    "text": {"runs": [{"text": "Artist"}]}
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

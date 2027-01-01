@@ -2,6 +2,8 @@
 
 namespace Ytmusicapi;
 
+use WpOrg\Requests\Utility\CaseInsensitiveDictionary as CaseInsensitiveDict;
+
 trait Browse
 {
     /**
@@ -755,30 +757,45 @@ trait Browse
         }
 
         if ($timestamps) {
-            // Custom: This function seems to fail when authenticated. Use non-authenticated request instead.
+            // This function seems to fail when authenticated, at least with browser auth. Use non-authenticated request instead.
             // Also failed in Python version when authenticated.
-            $client = new YTMusic();
-            $response = $client->_send_mobile_request("browse", ["browseId" => $browseId]);
+            // changes and restores the client to get lyrics with timestamps (mobile only)
+
+            $auth_type = $this->auth_type;
+            $this->auth_type = AuthType::UNAUTHORIZED;
+
+            $response = $this->_send_mobile_request("browse", ["browseId" => $browseId]);
+
+            $this->auth_type = $auth_type;
         } else {
             $response = $this->_send_request("browse", ["browseId" => $browseId]);
         }
 
         $data = nav($response, TIMESTAMPED_LYRICS, true);
-
         if ($timestamps && $data) {
             if (empty($data->timedLyricsData)) {
                 return null;
             }
 
-            // Sometimes there are no timed lyrics, such as Z85lxckrtzg.
-            if (empty($data->timedLyricsData[0]->cueRange)) {
-                return null;
-            }
-
-            $lyrics = new TimedLyrics(
-                array_map(fn ($item) => LyricLine::from_raw($item), $data->timedLyricsData),
-                $data->sourceMessage,
+            $raw_lyrics = $data->timedLyricsData;
+            $timed_lyrics = array_filter(
+                $raw_lyrics,
+                fn($raw_lyric) => nav($raw_lyric, 'cueRange', true)
             );
+
+            if (count($timed_lyrics) === count($raw_lyrics)) {
+                $lyrics = new TimedLyrics(
+                    array_map(fn ($item) => LyricLine::from_raw($item), $raw_lyrics),
+                    $data->sourceMessage,
+                    true,
+                );
+            } else {
+                $lyrics = new Lyrics(
+                    implode("\n", array_column((array)$raw_lyrics, 'lyricLine')),
+                    $data->sourceMessage ?? null,
+                    false,
+                );
+            }
         } else {
             $lyrics_str = nav($response, join("contents", SECTION_LIST_ITEM, DESCRIPTION_SHELF, DESCRIPTION), true);
 

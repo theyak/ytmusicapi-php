@@ -12,7 +12,9 @@
 */
 
 include "TestCase.php";
+
 uses(TestCase::class)->in('Feature');
+uses(TestCase::class)->in('parsers');
 
 require_once __DIR__ . '/Support/helpers.php';
 

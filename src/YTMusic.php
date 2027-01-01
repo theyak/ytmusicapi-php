@@ -405,4 +405,18 @@ class YTMusic
 
         return $this->_session;
     }
+
+    /**
+     * @param mixed $var
+     */
+    public function dump($var) {
+        fwrite(STDERR, print_r($var, true));
+    }
+
+    /**
+     * @param mixed $var
+     */
+    public function dumpdisk($var, $filename = "dump.json") {
+        file_put_contents($filename, json_encode($var, JSON_PRETTY_PRINT));
+    }
 }

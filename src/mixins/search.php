@@ -146,6 +146,9 @@ trait Search
                 }
             } elseif (isset($res->musicShelfRenderer)) {
                 $shelf_contents = $res->musicShelfRenderer->contents;
+                if (!nav($shelf_contents[0], MRLIR, true)) {
+                    continue;
+                }
                 $category = nav($res, join(MUSIC_SHELF, TITLE_TEXT), true);
             } elseif (isset($res->itemSectionRenderer)) {
                 $shelf_contents = $res->itemSectionRenderer->contents;

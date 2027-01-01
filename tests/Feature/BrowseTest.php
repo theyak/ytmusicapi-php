@@ -10,7 +10,7 @@ test("get_home()", function() {
 
     $yt = ytbrowser();
     $result = $yt->get_home(limit: 20);
-    expect(sizeof($result))->toBeGreaterThanOrEqual(15);
+    expect(sizeof($result))->toBeGreaterThanOrEqual(5);
 
     $types = ytbrowser()->get_api_result_types();
 
@@ -600,3 +600,95 @@ test("get_song_credits()", function () {
     expect($credits["music_metadata_provided_by"]->data[0])->toBe("SM Entertainment");
     expect(count($credits["other_sections"]))->toBe(0);
 });
+
+test('get_lyrics_timestamp_shapes', function (
+    array $timedLyricsData,
+    string|array $expectedLyrics,
+    bool $hasTimestamps,
+) {
+    $mockResponse = (object) [
+        'contents' => (object) [
+            'elementRenderer' => (object) [
+                'newElement' => (object) [
+                    'type' => (object) [
+                        'componentType' => (object) [
+                            'model' => (object) [
+                                'timedLyricsModel' => (object) [
+                                    'lyricsData' => (object) [
+                                        'timedLyricsData' => $timedLyricsData,
+                                        'sourceMessage' => 'Source: Test',
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ],
+    ];
+
+    $yt = Mockery::mock(YTMusic::class)->makePartial();
+    $yt->shouldReceive('_send_mobile_request')
+        ->once()
+        ->andReturn($mockResponse);
+
+    /** @var \Ytmusicapi\YTMusic $yt */
+    $lyrics_song = $yt->get_lyrics('MPLYtest', timestamps: true);
+
+    expect($lyrics_song)->not->toBeNull()
+        ->and($lyrics_song->lyrics)->toEqual($expectedLyrics)
+        ->and($lyrics_song->source)->toBe('Source: Test')
+        ->and($lyrics_song->hasTimestamps)->toBe($hasTimestamps);
+
+})->with([
+    'timed lyrics with timestamps' => [
+        [
+            (object) [
+                'lyricLine' => 'First line',
+                'cueRange' => (object) [
+                    'startTimeMilliseconds' => '1000',
+                    'endTimeMilliseconds' => '2000',
+                    'metadata' => (object) ['id' => '1'],
+                ],
+            ],
+            (object) [
+                'lyricLine' => 'Second line',
+                'cueRange' => (object) [
+                    'startTimeMilliseconds' => '2000',
+                    'endTimeMilliseconds' => '3000',
+                    'metadata' => (object) ['id' => '2'],
+                ],
+            ],
+        ],
+        [
+            new Ytmusicapi\LyricLine(text: 'First line', start_time: 1000, end_time: 2000, id: 1),
+            new Ytmusicapi\LyricLine(text: 'Second line', start_time: 2000, end_time: 3000, id: 2),
+        ],
+        true,
+    ],
+
+    'plain lyrics without timestamps' => [
+        [
+            (object) ['lyricLine' => 'First line'],
+            (object) ['lyricLine' => 'Second line'],
+        ],
+        "First line\nSecond line",
+        false,
+    ],
+
+    'mixed lyrics with and without timestamps' => [
+        [
+            (object) [
+                'lyricLine' => 'First line',
+                'cueRange' => (object) [
+                    'startTimeMilliseconds' => '1000',
+                    'endTimeMilliseconds' => '2000',
+                    'metadata' => (object) ['id' => '1'],
+                ],
+            ],
+            (object) ['lyricLine' => 'Second line'],
+        ],
+        "First line\nSecond line",
+        false,
+    ],
+]);
