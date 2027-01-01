@@ -52,7 +52,7 @@ class TestCase extends BaseTestCase
         $this->ownPlaylistId = getenv("OWN_PLAYLIST_ID");
     }
 
-    protected function dump(mixed ...$values): void
+    protected function debug(mixed ...$values): void
     {
         foreach ($values as $value) {
             fwrite(STDERR, print_r($value, true) . PHP_EOL);

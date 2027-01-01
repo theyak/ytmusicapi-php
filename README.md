@@ -123,8 +123,7 @@ You can skip tests by adding `->skip()` to the end of a test function.
 
 You can specify limited tests by adding `->only()` to the end of test functions.
 
-To output data to the screen during tests, use `$this->dump($variable);` within unit test functions.
-Or use `fwrite(STDERR, var_dump($variable, true) . PHP_EOL);` outside of the unit test functions.
+To output data to the screen during tests, use `$this->debug($variable);`.
 
 ### Code
 

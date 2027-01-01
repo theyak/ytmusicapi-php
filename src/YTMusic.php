@@ -406,17 +406,14 @@ class YTMusic
         return $this->_session;
     }
 
-    /**
-     * @param mixed $var
-     */
-    public function dump($var) {
-        fwrite(STDERR, print_r($var, true));
+    function debug(mixed ...$values): void
+    {
+        foreach ($values as $value) {
+            fwrite(STDERR, print_r($value, true) . PHP_EOL);
+        }
     }
 
-    /**
-     * @param mixed $var
-     */
-    public function dumpdisk($var, $filename = "dump.json") {
+    public function debugdisk(mixed $var, $filename = "dump.json") {
         file_put_contents($filename, json_encode($var, JSON_PRETTY_PRINT));
     }
 }

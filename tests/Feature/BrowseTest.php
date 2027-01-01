@@ -9,8 +9,10 @@ test("get_home()", function() {
     expect(sizeof($result))->toBeGreaterThanOrEqual(2);
 
     $yt = ytbrowser();
+    $first_page = $yt->get_home(limit: 1);
     $result = $yt->get_home(limit: 20);
-    expect(sizeof($result))->toBeGreaterThanOrEqual(5);
+    // feed length is personalized and varies, so only assert that continuations were followed
+    expect(sizeof($result))->toBeGreaterThanOrEqual(sizeof($first_page));
 
     $types = ytbrowser()->get_api_result_types();
 
@@ -178,13 +180,17 @@ test('get_song_info() - Invalid video ID type', function () {
     $track = $yt->get_song_info(12);
 })->throws(Exception::class);
 
-test('get_artist() shows', function () {
+test('get_artist()', function () {
     $yt = ytbrowser();
+    $results = $yt->get_artist('MPLAUCmMUZbaYdNH0bEd1PAlAqsA');
 
-    $results = $yt->get_artist("MPLAUCmMUZbaYdNH0bEd1PAlAqsA");
+    expect($results->shuffleId)->not->toBeNull()
+        ->and($results->radioId)->not->toBeNull();
 
+    // The artist's own channelId links the radio with a watchPlaylistEndpoint.
+    $artist = $yt->get_artist($results->channelId);
 
-    // test correctness of related artists
+    // Test correctness of related artists.
     $related = $results->related->results;
 
     foreach ($related as $item) {
@@ -197,19 +203,24 @@ test('get_artist() shows', function () {
         ]);
     }
 
+    // Test that album type and year are being parsed correctly (#899).
     foreach ($results->albums->results as $album) {
-        expect($album->year)->toBeNumeric();
+        expect($album->year)->toMatch('/^\d+$/');
+
         if (isset($album->type)) {
             expect($album->type)->not->toMatch('/^\d+$/');
         }
     }
 
     foreach ($results->singles->results as $single) {
-        expect($single->year)->toBeNumeric();
-        if (isset($single->type)) {
-            expect($single->type)->not->toMatch('/^\d+$/');
-        }
+        expect($single->year)->toMatch('/^\d+$/')
+            ->and($single->type)->not->toMatch('/^\d+$/');
     }
+
+    // Test artist with no album year.
+    $results = $yt->get_artist('UCLZ7tlKC06ResyDmEStSrOw');
+
+    expect(count((array) $results))->toBeGreaterThanOrEqual(11);
 });
 
 test('get_artist() - Description', function () {
@@ -230,12 +241,33 @@ test('get_artist_two_column_layout', function () {
     $yt = Mockery::mock(YTMusic::class)->makePartial();
     $yt->shouldReceive("_send_request")->andReturn($mockResponse);
 
+    /** @var YTMusic $yt */
     $result = $yt->get_artist("UCTestChannelId");
     expect($result->name)->toBe("Test Artist");
     expect($result->songs->results)->toBeEmpty();
     expect(count($result->albums->results))->toBe(1);
     expect($result->albums->results[0]->title)->toBe("Test Album");
     expect($result->albums->results[0]->browseId)->toBe("MPREb_test123");
+});
+
+test('get_artist_header_less_promo_carousel', function () {
+    $mockResponse = loadJsonFixture("2026_11_get_artist_promo_carousel");
+
+    $yt = Mockery::mock(YTMusic::class)->makePartial();
+    $yt->shouldReceive("_send_request")->andReturn($mockResponse);
+
+    /** @var YTMusic $yt */
+    $result = $yt->get_artist('UCJyuVUIg-MCLF_LcccnzW3g');
+
+    expect($result->name)->toBe('YSY A')
+        ->and($result->songs->results)->toHaveCount(5)
+        ->and($result->albums->results)->toHaveCount(1)
+        ->and($result->albums->results[0]->title)->toBe('EL TRAP DE TU PAÍS')
+        ->and($result->albums->results[0]->browseId)->toBe('MPREb_KLhmExkBStk');
+
+    foreach ($result->songs->results as $song) {
+        expect($song->videoId)->not->toBeEmpty();
+    }
 });
 
 test('get_artist() and get_artist_albums()', function () {

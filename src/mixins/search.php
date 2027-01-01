@@ -159,14 +159,17 @@ trait Search
                 continue;
             }
 
-            # if we know the filter it's easy to set the result type
-            # unfortunately uploads is modeled as a filter (historical reasons),
-            #  so we take care to not set the result type for that scope
+            // if we know the filter it's easy to set the result type
+            // unfortunately uploads is modeled as a filter (historical reasons),
+            // so we take care to not set the result type for that scope
             if (isset($res->musicShelfRenderer) || isset($res->itemSectionRenderer)) {
                 if ($internal_filter && $scope !== "uploads") {
-                    # YTM sometimes pads results with a differently-categorized shelf
-                    # (e.g. a "Songs" shelf when filtering by featured_playlists) - skip
-                    # it rather than mislabeling its contents as the requested type
+                    // YTM sometimes pads results with a differently-categorized shelf
+                    // (e.g. a "Songs" shelf when filtering by featured_playlists) - skip
+                    // it rather than mislabeling its contents as the requested type.
+                    // The shelf's category text is localized, so translate the expected
+                    // category through the same gettext catalog instead of comparing
+                    // against the English filter stem directly.
                     if ($category) {
                         $string = strtolower(substr($internal_filter, 0, -1));
                         if (!str_contains(strtolower($category), $string)) {

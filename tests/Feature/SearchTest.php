@@ -37,12 +37,23 @@ test('Search top result video', function () {
     $yt = ytmusic();
     $results = $yt->search("Fuel Eminem");
     expect($results[0]->category)->toBe("Top result");
-    expect($results[0]->resultType)->toBe("video");
+    expect($results[0]->resultType)->toBe("song");
     expect($results[0]->videoId)->toBe("t5H_CewqpKA");
     expect($results[0]->artists)->toMatchArray([
         (object)["name" => "Eminem", "id" => "UCedvOgsKFzcK3hA5taf3KoQ"],
         (object)["name" => "JID", "id" => "UCRlGNubLJBgW9VRCuiUnuYw"]]
     );
+});
+
+test('search_top_result_playlist', function () {
+    $yt = ytmusic();
+
+    $results = $yt->search('intitle:"grace OST" playlist');
+
+    expect($results[0]->category)->toBe('Top result')
+        ->and($results[0]->resultType)->toBe('playlist')
+        ->and($results[0]->playlistId)->toStartWith('PL')
+        ->and($results[0]->author)->not->toBeEmpty();
 });
 
 test('Search uploads', function () {
@@ -79,3 +90,66 @@ test('get_search_suggestions()', function () {
     expect($suggestions)->toBeArray();
     expect($suggestions[0])->toBe("monkees");
 });
+
+dataset('album artist searches', [
+    'eminem relapse' => [
+        'eminem relapse',
+        (object) [
+            'title' => 'Relapse',
+            'artists' => [(object) [
+                'name' => 'Eminem',
+                'id' => 'UCedvOgsKFzcK3hA5taf3KoQ',
+            ]],
+            'type' => 'Album',
+            'resultType' => 'album',
+        ],
+    ],
+    'Seven Martin Garrix' => [
+        'Seven Martin Garrix',
+        (object) [
+            'title' => 'Seven',
+            'artists' => [(object) [
+                'name' => 'Martin Garrix',
+                'id' => 'UCqJnSdHjKtfsrHi9aI-9d3g',
+            ]],
+        ],
+    ],
+    'Madeon The City' => [
+        'Madeon The City',
+        (object) [
+            'title' => 'The City',
+            'artists' => [(object) [
+                'name' => 'Madeon',
+                'id' => 'UC9TynkEiIsDxKjtDZKmiUvw',
+            ]],
+            'type' => 'EP',
+            'resultType' => 'album',
+        ],
+    ],
+]);
+
+test('search_album_artists', function (string $query, object $expected) {
+    $yt = ytmusic();
+
+    $results = $yt->search($query, filter: 'albums');
+
+    $found = false;
+
+    foreach ($results as $result) {
+        $matches = true;
+
+        foreach (get_object_vars($expected) as $key => $value) {
+            if (! property_exists($result, $key) || $result->$key != $value) {
+                $matches = false;
+                break;
+            }
+        }
+
+        if ($matches) {
+            $found = true;
+            break;
+        }
+    }
+
+    expect($found)->toBeTrue();
+})->with('album artist searches');

@@ -466,12 +466,28 @@ trait Playlists
         }
 
         if ($videoIds) {
+            $video_id_counts = [];
             foreach ($videoIds as $videoId) {
+                if (!isset($video_id_counts[$videoId])) {
+                    $video_id_counts[$videoId] = 0;
+                }
+                $video_id_counts[$videoId]++;
+
                 $action = ['action' => 'ACTION_ADD_VIDEO', 'addedVideoId' => $videoId];
                 if ($duplicates) {
                     $action['dedupeOption'] = 'DEDUPE_OPTION_SKIP';
                 }
                 $body['actions'][] = $action;
+            }
+
+            if (!$duplicates) {
+                $duplicate_video_ids = array_keys(array_filter($video_id_counts, fn ($count) => $count > 1));
+                if ($duplicate_video_ids) {
+                    throw new YTMusicUserError(
+                        "Duplicate videoIds provided to add_playlist_items while $duplicates=false: " .
+                        implode(", ", $duplicate_video_ids)
+                    );
+                }
             }
         }
 

@@ -110,7 +110,6 @@ trait Browse
      *   It should be used only with `subscribe_artists`
      *
      * Known differences from Python version:
-     *   - Check another location for suffleId and radioId
      *   - Checks musicVisualHeaderRenderer for artist name
      *   - Checks if artist has a subscription button
      *
@@ -160,7 +159,10 @@ trait Browse
 
         $artist->channelId = $subscription_button->channelId;
         $artist->shuffleId = nav($header, join("playButton.buttonRenderer", NAVIGATION_PLAYLIST_ID), true);
-        $artist->radioId = nav($header, join("startRadioButton.buttonRenderer", NAVIGATION_PLAYLIST_ID), true);
+        $radio_button = nav($header, "startRadioButton.buttonRenderer", true);
+        // the page for the artist's own channelId links the radio with a watchPlaylistEndpoint
+        $artist->radioId = nav($radio_button, NAVIGATION_PLAYLIST_ID, true)
+            ?: nav ($radio_button, NAVIGATION_WATCH_PLAYLIST_ID, true);
         $artist->subscribers = nav($subscription_button, join("subscriberCountText.runs.0.text"), true);
         $artist->monthlyListeners = nav($header, "monthlyListenerCount.runs.0.text", true);
         if ($artist->monthlyListeners) {
@@ -172,8 +174,10 @@ trait Browse
         // API sometimes does not return songs
         // A bit weird that songs will always be defined with a browseId but other categories might not be.
         $artist->songs = (object)["browseId" => null];
-        if (isset($results[0]->musicShelfRenderer)) {
-            $musicShelf = $results[0]->musicShelfRenderer;
+
+        $songs_shelf = find_object_by_key($results, MUSIC_SHELF);
+        if ($songs_shelf) {
+            $musicShelf = nav($songs_shelf, MUSIC_SHELF);
             if (property_exists(nav($musicShelf, TITLE), "navigationEndpoint")) {
                 $artist->songs->browseId = nav($musicShelf, join(TITLE, NAVIGATION_BROWSE_ID));
             }

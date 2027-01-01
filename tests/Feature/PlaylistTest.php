@@ -183,6 +183,34 @@ test("get_playlist() - skip continuations", function () {
     expect(count($playlist->tracks))->toBeLessThanOrEqual(100);
 });
 
+test('get_playlist_play_button_position', function () {
+    $playlistId = 'RDCLAK5uy_lWy02cQBnTVTlwuRauaGKeUDH3L6PXNxI';
+
+    $mockResponse = loadJsonFixture('2024_03_get_playlist_public');
+
+    $yt = Mockery::mock(YTMusic::class)->makePartial();
+    $yt->shouldReceive("_send_request")->once()->andReturn($mockResponse);
+
+    $header = $mockResponse->contents
+        ->twoColumnBrowseResultsRenderer
+        ->tabs[0]
+        ->tabRenderer
+        ->content
+        ->sectionListRenderer
+        ->contents[0]
+        ->musicResponsiveHeaderRenderer;
+
+    // Move the second button to the end.
+    $button = $header->buttons[1];
+    array_splice($header->buttons, 1, 1);
+    $header->buttons[] = $button;
+
+    /** @var YTMusic $yt */
+    $playlist = $yt->get_playlist($playlistId);
+
+    expect($playlist->id)->toBe($playlistId);
+});
+
 test("get_playlist_author", function () {
     $yt = ytmusic();
     $playlist = $yt->get_playlist("PL9tY0BWXOZFu4vlBOzIOmvT6wjYb2jNiV");
@@ -575,4 +603,11 @@ test("edit_playlist_collaboration", function () {
     } finally {
         $yt->delete_playlist($playlist_id);
     }
+});
+
+test('add_playlist_items_rejects_duplicate_video_ids', function () {
+    $yt = ytbrowser();
+
+    expect(fn () => $yt->add_playlist_items('PLABC', ['songA', 'songB', 'songA']))
+        ->toThrow(\Ytmusicapi\YTMusicUserError::class, 'Duplicate videoIds');
 });

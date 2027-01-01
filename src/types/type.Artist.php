@@ -61,7 +61,7 @@ class Artist
     public $thumbnails;
 
     /**
-     * @var ArtistSongList[]
+     * @var ArtistSongList[]|object
      */
     public $songs;
 
