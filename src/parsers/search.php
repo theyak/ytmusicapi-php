@@ -111,6 +111,7 @@
 
         // determine result type based on browseId
         // if there was no category title (i.e. for extra results in Top Result)
+
         if (!$result_type) {
             $browse_id = nav($data, NAVIGATION_BROWSE_ID, true);
             if ($browse_id) {
@@ -142,6 +143,7 @@
                 }
             }
         }
+
 
         $search_result['resultType'] = $result_type;
 
@@ -424,7 +426,7 @@
                 $suggestions[] = (object)[
                     "text" => $text,
                     "runs" => $runs,
-                    "fromHistroy" => !empty($feedback_token),
+                    "fromHistory" => !empty($feedback_token),
                     "feedbackToken" => $feedback_token,
                 ];
             } else {

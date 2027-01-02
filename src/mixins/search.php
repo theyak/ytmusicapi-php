@@ -175,6 +175,7 @@ trait Search
                         if (!str_contains(strtolower($category), $string)) {
                             continue;
                         }
+                        $result_type = strtolower(substr($internal_filter, 0, -1));
                     }
                 }
             }

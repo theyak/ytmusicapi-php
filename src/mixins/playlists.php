@@ -304,7 +304,7 @@ trait Playlists
      *     If false and collaboration is not enabled, a Forbidden server error is raised.
      *     If true, a new `joinCollaborationToken` is returned.
      *     Collaborators cannot interact with private playlists.
-     * @param string $sortOrder Optional. Change the order tracks are returned in. The default is `MANUAL`.
+     * @param PlaylistSortOrder $sortOrder Optional. Change the order tracks are returned in. The default is `MANUAL`.
      * @param PlaylistVoteEditOptions Optional. Change who can participate in community voting in this playlist.
      *     Note that a bad request will be thrown if voteOption is PlaylistVoteEditOptions.COLLABORATORS_ONLY
      *     but the playlist is not enabled for collaboration prior to the edit.
@@ -383,10 +383,7 @@ trait Playlists
         }
 
         if ($sortOrder) {
-            $actions[] = [
-                "action" => "ACTION_SET_PLAYLIST_VIDEO_ORDER",
-                "playlistVideoOrder" => $sortOrder,
-            ];
+            $actions[] = $sortOrder->get_action_for_request();
         }
 
         if ($addToTop === false) {
@@ -418,10 +415,6 @@ trait Playlists
                 "joinCollaborationToken" => $jct,
             ];
         }
-
-        global $debug;
-        $debug && print_r($response->status);
-
 
         // Why allow returning a string or an object?!?!
         return empty($response->status) ? $response : $response->status;

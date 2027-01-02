@@ -18,6 +18,10 @@ function parse_mixed_content($rows)
             $results = nav($row, DESCRIPTION_SHELF);
             $title = nav($results, 'header.' . RUN_TEXT);
             $contents = nav($results, DESCRIPTION);
+        } else if (in_array(GRID, object_keys($row))) {
+            $title = nav($row, join(GRID, HEADER, "gridHeaderRenderer", TITLE_TEXT), true);
+            $results = nav($row, GRID_ITEMS);
+            $contents = parse_content_list($results, fn ($c) => parse_playlist($c));
         } else {
             $results = $row->{$keys[0]};
             if (!isset($results->contents)) {
@@ -55,6 +59,10 @@ function parse_mixed_content($rows)
                         $content = parse_playlist($data);
                     } else if ($page_type === "MUSIC_PAGE_TYPE_PODCAST_SHOW_DETAIL_PAGE") {
                         $content = parse_podcast($data);
+                    } else if ($page_type === "MUSIC_PAGE_TYPE_NON_MUSIC_AUDIO_TRACK_PAGE") {
+                        $content = parse_non_music_audio_track($data);
+                    } else {
+                        continue;
                     }
                 } else if (nav($result, MRLIR, true)) {
                     $content = parse_song_flat(nav($result, MRLIR));
@@ -241,6 +249,74 @@ function parse_song_flat($data, $with_playlist_id = false)
     }
 
     return (object)$song;
+}
+
+/**
+ * Parse a playable non-music audio track shown in a two-row carousel.
+ *
+ * Unlike regular songs/videos these items navigate to an MPED... browse
+ * page. Their playable videoId is therefore stored on the thumbnail
+ * play button (with the queue-menu endpoint as a fallback). Subtitle runs
+ * usually contain duration followed by one or more artist/channel runs;
+ * a view-count run is optional.
+ *
+ * @param object $result
+ * @return array
+ */
+function parse_non_music_audio_track($result): array
+{
+    $runs = nav($result, SUBTITLE_RUNS, true) ?? [];
+
+    $videoId = nav($result, join(THUMBNAIL_OVERLAY_NAVIGATION, WATCH_VIDEO_ID), true);
+
+    if (!$videoId) {
+        foreach (nav($result, MENU_ITEMS, true) ?? [] as $entry) {
+            $candidate = nav($entry, join(MENU_SERVICE, QUEUE_VIDEO_ID), true);
+
+            if ($candidate) {
+                $videoId = $candidate;
+                break;
+            }
+        }
+    }
+
+    $duration = null;
+
+    foreach ($runs as $run) {
+        if (preg_match('/^\d+(?:\s+min)?\s+\d+\s+sec$/', $run->text ?? '')) {
+            $duration = $run->text;
+            break;
+        }
+    }
+
+    $artists = [];
+
+    foreach ($runs as $run) {
+        $browseId = nav($run, NAVIGATION_BROWSE_ID, true);
+
+        if (
+            $browseId
+            && in_array(
+                nav($run, join(NAVIGATION_BROWSE, PAGE_TYPE), true),
+                ['MUSIC_PAGE_TYPE_ARTIST', 'MUSIC_PAGE_TYPE_USER_CHANNEL'],
+                true,
+            )
+        ) {
+            $artists[] = [
+                'name' => $run->text,
+                'id' => $browseId,
+            ];
+        }
+    }
+
+    return [
+        'title' => nav($result, TITLE_TEXT),
+        'videoId' => $videoId,
+        'artists' => $artists,
+        'browseId' => nav($result, NAVIGATION_BROWSE_ID, true),
+        'thumbnails' => nav($result, THUMBNAIL_RENDERER, true),
+        'duration' => $duration,
+    ];
 }
 
 /**

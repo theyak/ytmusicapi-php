@@ -108,11 +108,46 @@ class VideoType extends BackedStringEnum {
 	const OFFICIAL_SOURCE_MUSIC = "MUSIC_VIDEO_TYPE_OFFICIAL_SOURCE_MUSIC";
 }
 
-class PlaylistSortOrder {
-	const MANUAL = 0;
-	const NEWEST_FIRST = 1;
-	const NEWEST_LAST = 2;
-	const TOP_VOTED = 6;
+enum PlaylistSortOrder: string
+{
+    case MANUAL = 'MANUAL';
+    case NEWEST_FIRST = 'NEWEST_FIRST';
+    case NEWEST_LAST = 'NEWEST_LAST';
+    case TOP_VOTED = 'TOP_VOTED';
+
+    case TITLE = 'TITLE';
+    case ARTIST = 'ARTIST';
+    case ALBUM = 'ALBUM';
+
+    private static function video_order_action(int $value): array
+    {
+        return [
+            'action' => 'ACTION_SET_PLAYLIST_VIDEO_ORDER',
+            'playlistVideoOrder' => $value,
+        ];
+    }
+
+    private static function dynamic_sort_action(int $value): array
+    {
+        return [
+            'action' => 'ACTION_SET_PLAYLIST_DYNAMIC_SORT_PREFERENCE',
+            'playlistDynamicSortPreference' => $value,
+        ];
+    }
+
+    public function get_action_for_request(): array
+    {
+        return match ($this) {
+            self::MANUAL => self::video_order_action(0),
+            self::NEWEST_FIRST => self::video_order_action(1),
+            self::NEWEST_LAST => self::video_order_action(2),
+            self::TOP_VOTED => self::video_order_action(6),
+
+            self::TITLE => self::dynamic_sort_action(1),
+            self::ARTIST => self::dynamic_sort_action(2),
+            self::ALBUM => self::dynamic_sort_action(3),
+        };
+    }
 }
 
 class ResponseStatus

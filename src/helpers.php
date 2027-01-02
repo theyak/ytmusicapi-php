@@ -189,6 +189,9 @@ function convert_string_to_cookies($cookiesStr)
     $split = explode("; ", $cookiesStr);
 
     foreach ($split as $value) {
+        if (!str_contains($value, "=")) {
+            continue;
+        }
         [$key, $val] = explode("=", $value);
         $cookies[trim($key)] = trim($val);
     }
@@ -205,12 +208,34 @@ function json_dump($object): void
 }
 
 /**
+ * Determine whether all items in an array satisfy a callback.
+ *
+ * Returns true if the callback returns true for every item, or if the
+ * array is empty (matching Python's all() behavior).
+ *
+ * @param array $items The items to check.
+ * @param callable $callback A predicate evaluated for each item.
+ * @return bool true if every item satisfies the predicate; otherwise false.
+ */
+function all(array $items, callable $callback): bool
+{
+    return count(array_filter($items, $callback)) === count($items);
+}
+
+
+/**
  * @param string $raw_cookie
  */
 function sapisid_from_cookie($raw_cookie): ?string
 {
+    $name = "__Secure-3PAPISID";
+
     $cookies = convert_string_to_cookies($raw_cookie);
-    return $cookies["__Secure-3PAPISID"];
+    if (!isset($cookies[$name])) {
+        throw new \Exception("Key Error");
+    }
+
+    return $cookies[$name];
 }
 
 /**

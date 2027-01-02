@@ -409,8 +409,6 @@ trait Library
      *   - Adds or removes songs from your library
      *   - Pins or unpins content from the "Listen Again" carousel
      *
-     * warning:: Due to a YouTube Music bug, content might not be unpinned from "Listen Again".
-     *
      * Known differences from Python version:
      *   - Can pass in a single feedback token in addition to an array of tokens.
      *

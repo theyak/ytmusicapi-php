@@ -1,7 +1,5 @@
 <?php
 
-use Ytmusicapi\YTMusic;
-
 test('get_podcast', function () {
     $yt = ytmusic();
     $podcast_id = $this->podcast_id;
@@ -61,8 +59,11 @@ test("get_channel_episodes", function () {
 test("get_episodes_playlist", function () {
     $yt = ytbrowser();
     $playlist = $yt->get_episodes_playlist();
-    expect(count($playlist->episodes))->toBeGreaterThan(1);
-})->skip("Not working - response format seems to have changed.");
+
+    // rolling window of recent episodes, so its size drifts; check nothing was dropped instead
+    expect($playlist->episodes)->toBeTruthy();
+    expect(count($playlist->episodes))->toBe($playlist->trackCount);
+});
 
 test("get_episodes_playlist - unauthorized", function () {
     $yt = ytmusic();

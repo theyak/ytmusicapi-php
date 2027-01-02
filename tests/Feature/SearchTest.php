@@ -1,6 +1,7 @@
 <?php
 
 use Ytmusicapi\YTMusic;
+use function Ytmusicapi\all;
 
 test('Search should throw exceptions ', function () {
     $yt = ytmusic();
@@ -35,10 +36,13 @@ test('Search with filter playlists has special handling', function () {
 
 test('Search top result video', function () {
     $yt = ytmusic();
+
     $results = $yt->search("Fuel Eminem");
     expect($results[0]->category)->toBe("Top result");
-    expect($results[0]->resultType)->toBe("song");
-    expect($results[0]->videoId)->toBe("t5H_CewqpKA");
+
+    // May return either song or video as top result. Allow either.
+    expect($results[0]->resultType)->toBeIn(["video", "song"]);
+    expect($results[0]->videoId)->toBeIn(["t5H_CewqpKA", "UrCcDPTyWms"]);
     expect($results[0]->artists)->toMatchArray([
         (object)["name" => "Eminem", "id" => "UCedvOgsKFzcK3hA5taf3KoQ"],
         (object)["name" => "JID", "id" => "UCRlGNubLJBgW9VRCuiUnuYw"]]
@@ -153,3 +157,95 @@ test('search_album_artists', function (string $query, object $expected) {
 
     expect($found)->toBeTrue();
 })->with('album artist searches');
+
+test('test_search_filters', function () {
+    $query = 'hip hop playlist';
+    $podcastQuery = 'hip hop';
+
+    $yt = ytbrowser();
+
+    $results = $yt->search($query, filter: 'songs');
+
+    expect(count($results))->toBeGreaterThan(10);
+    expect(all($results, fn ($item) => $item->views !== ''))->toBeTrue();
+    expect(all($results, fn ($item) => count($item->artists) > 0))->toBeTrue();
+    expect(all($results, fn ($item) => $item->resultType === 'song'))->toBeTrue();
+
+    $results = $yt->search($query, filter: 'videos');
+
+    expect(count($results))->toBeGreaterThan(10);
+    expect(all(
+        $results,
+        fn ($item) => $item->videoType === 'MUSIC_VIDEO_TYPE_PODCAST_EPISODE'
+            || $item->views !== ''
+    ))->toBeTrue(); // Video results include podcast episodes, which can't track views.
+    expect(all($results, fn ($item) => $item->resultType === 'video'))->toBeTrue();
+
+    $results = $yt->search($query, filter: 'albums', limit: 40);
+
+    expect(count($results))->toBeGreaterThan(20);
+    expect(all($results, fn ($item) => $item->resultType === 'album'))->toBeTrue();
+
+    $results = $yt->search('armen van buren', filter: 'artists', ignore_spelling: true);
+
+    // Without ignore_spelling the query is corrected to "armin van buuren",
+    // matching far more artists.
+    expect(count($results))->toBeLessThan(
+        count($yt->search('armen van buren', filter: 'artists'))
+    );
+    expect(all($results, fn ($item) => $item->resultType === 'artist'))->toBeTrue();
+
+    $results = $yt->search('classical music', filter: 'playlists');
+
+    expect(count($results))->toBeGreaterThan(10);
+    expect(all($results, fn ($item) => $item->resultType === 'playlist'))->toBeTrue();
+
+    $results = $yt->search('clasical music', filter: 'playlists', ignore_spelling: true);
+
+    expect(count($results))->toBeGreaterThan(10);
+
+    $results = $yt->search('clasic rock', filter: 'community_playlists', ignore_spelling: true);
+
+    expect(count($results))->toBeGreaterThan(10);
+    expect(all($results, fn ($item) => $item->resultType === 'playlist'))->toBeTrue();
+
+    $results = $yt->search('hip hop', filter: 'featured_playlists');
+
+    expect(count($results))->toBeGreaterThan(10);
+    expect(all($results, fn ($item) => $item->resultType === 'playlist'))->toBeTrue();
+
+    $results = $yt->search('some user', filter: 'profiles');
+
+    expect(count($results))->toBeGreaterThan(10);
+    expect(all($results, fn ($item) => $item->resultType === 'profile'))->toBeTrue();
+
+    $results = $yt->search($podcastQuery, filter: 'podcasts');
+
+    expect(count($results))->toBeGreaterThan(5);
+    expect(all($results, fn ($item) => $item->resultType === 'podcast'))->toBeTrue();
+
+    $results = $yt->search($query, filter: 'episodes');
+
+    expect(count($results))->toBeGreaterThanOrEqual(3);
+    expect(all($results, fn ($item) => $item->resultType === 'episode'))->toBeTrue();
+});
+
+
+test('test_search_playlist_return_correct_item_count', function () {
+    $yt = ytmusic();
+
+    $results = $yt->search(query: 'Best Phonk music', filter: 'community_playlists');
+
+    expect(all($results, fn ($item) => $item->itemCount === null))->toBeTrue();
+
+    $results = $yt->search(query: 'Best Phonk music', filter: 'featured_playlists');
+
+    // Chart playlists are also featured, but YTM doesn't show an item count for them.
+    $playlists = array_values(array_filter(
+        $results,
+        fn ($item) => $item->author === 'YouTube Music'
+    ));
+
+    expect(count($playlists))->toBeGreaterThan(5);
+    expect(all($playlists, fn ($item) => is_int($item->itemCount)))->toBeTrue();
+});

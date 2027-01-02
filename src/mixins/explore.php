@@ -28,34 +28,40 @@ trait Explore
     }
 
     /**
-     * Retrieve a list of playlists for a given "Moods & Genres" category.
+     * Retrieve a list of songs, playlists, music videos and / or albums for a given "Moods & Genres" category.
      *
      * @param string $params obtained by `get_mood_categories`
-     * @return RelatedPlaylist[] List of playlists in the format of `get_library_playlists`
+     * @return array keyed with 'title' text and 'contents'
      */
-    public function get_mood_playlists($params)
+    public function get_moods_genres($params)
     {
-        $playlists = [];
         $response = $this->_send_request('browse', [
             'browseId' => 'FEmusic_moods_and_genres_category',
             'params' => $params
         ]);
 
-        $nav = nav($response, join(SINGLE_COLUMN_TAB, SECTION_LIST));
+        $results = nav($response, join(SINGLE_COLUMN_TAB, SECTION_LIST));
+        return parse_mixed_content($results);
+    }
 
-        foreach ($nav as $section) {
-            $path = "";
-            if (isset($section->gridRenderer)) {
-                $path = GRID_ITEMS;
-            } elseif (isset($section->musicCarouselShelfRenderer)) {
-                $path = CAROUSEL_CONTENTS;
-            } elseif (isset($section->musicImmersiveCarouselShelfRenderer)) {
-                $path = 'musicImmersiveCarouselShelfRenderer.contents';
-            }
-            if ($path) {
-                $results = nav($section, $path);
-                $list = parse_content_list($results, 'Ytmusicapi\\parse_playlist');
-                $playlists = array_merge($playlists, $list);
+    /**
+     * Retrieve a list of playlists for a given "Moods & Genres" category.
+     * This method is provided for backwards compatibility.
+     * It returns a list of all playlists found in the output of get_moods_genres.
+     *
+     * @param string $params obtained by `get_mood_categories`
+     * @return PlaylistInfo[] List of playlists
+     */
+    function get_mood_playlists($params)
+    {
+        $playlists = [];
+
+        $genres = $this->get_moods_genres($params);
+        foreach ($genres as $section) {
+            foreach ($section->contents ?? [] as $item) {
+                if ($item->playlistId ?? null) {
+                    $playlists[] = $item;
+                }
             }
         }
 

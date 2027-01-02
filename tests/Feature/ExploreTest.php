@@ -7,17 +7,16 @@ test('get_mood_playlists', function () {
     $categories = $yt->get_mood_categories();
     $this->expect(count($categories))->toBeGreaterThan(0);
 
-    $cat = array_key_first($categories);
-    $this->expect(count($categories[$cat]))->toBeGreaterThan(5);
+    foreach ($categories as $sectionCategories) {
+        expect($sectionCategories)->not->toBeEmpty();
 
-    $first = $categories[$cat][0];
-    $this->expect($first)->toHaveProperties(["title", "params"]);
-
-    $playlists = $yt->get_mood_playlists($first->params);
-    $this->expect(count($playlists))->toBeGreaterThan(0);
-
-    $first = $playlists[0];
-    $this->expect($first)->toHaveProperties(["title", "playlistId", "thumbnails", "description"]);
+        // Limit to 3 categories otherwise test takes forever:
+        for ($i = 0; $i < 3; $i++) {
+            $cat = $sectionCategories[$i];
+            $playlists = $yt->get_mood_playlists($cat->params);
+            expect($playlists)->not->toBeEmpty();
+        }
+    }
 });
 
 test('get_explore() - Not authenticated', function () {

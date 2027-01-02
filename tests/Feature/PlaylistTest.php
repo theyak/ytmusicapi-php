@@ -556,6 +556,88 @@ test("edit_playlist() - community vote", function () {
 
 });
 
+const DEFAULT_SORT_PLAYLIST_TRACKS = [
+    'i_Q88T1HI_w',
+    'r5MR7_INQwg',
+    'hpSrLjc5SMs',
+];
+
+dataset('playlist sort orders', [
+    'newest last' => [
+        PlaylistSortOrder::NEWEST_LAST,
+        DEFAULT_SORT_PLAYLIST_TRACKS,
+    ],
+    'newest first' => [
+        PlaylistSortOrder::NEWEST_FIRST,
+        [
+            'hpSrLjc5SMs',
+            'r5MR7_INQwg',
+            'i_Q88T1HI_w',
+        ],
+    ],
+    'title' => [
+        PlaylistSortOrder::TITLE,
+        [
+            'r5MR7_INQwg', // The Real Slim Shady
+            'i_Q88T1HI_w', // Together Forever
+            'hpSrLjc5SMs', // Wonderwall
+        ],
+    ],
+    'artist' => [
+        PlaylistSortOrder::ARTIST,
+        [
+            'r5MR7_INQwg', // Eminem
+            'hpSrLjc5SMs', // Oasis
+            'i_Q88T1HI_w', // Rick Astley
+        ],
+    ],
+    'album' => [
+        PlaylistSortOrder::ALBUM,
+        [
+            'hpSrLjc5SMs', // (What's The Story) Morning Glory?
+            'r5MR7_INQwg', // The Marshall Mathers LP
+            'i_Q88T1HI_w', // Whenever You Need Somebody
+        ],
+    ],
+    'manual' => [
+        PlaylistSortOrder::MANUAL,
+        DEFAULT_SORT_PLAYLIST_TRACKS,
+    ],
+]);
+
+test('test_edit_playlist_sort_order', function (
+    PlaylistSortOrder $sortOrder,
+    array $expectedTrackIds,
+) {
+    $yt = ytbrowser();
+
+    $playlistId = $yt->create_playlist('test sort preferences', '');
+
+    try {
+        // Separate requests so tracks have distinct added times (to test NEWEST_FIRST).
+        foreach (DEFAULT_SORT_PLAYLIST_TRACKS as $trackId) {
+            $response = $yt->add_playlist_items($playlistId, [$trackId]);
+            expect($response->status)->toBe(ResponseStatus::SUCCEEDED);
+        }
+
+        $response = $yt->edit_playlist($playlistId, sortOrder: $sortOrder);
+
+        expect($response)->toBe(ResponseStatus::SUCCEEDED);
+
+        sleep(1);
+
+        $playlist = $yt->get_playlist($playlistId);
+
+        $trackIds = array_map(
+            fn ($track) => $track->videoId,
+            $playlist->tracks,
+        );
+
+        expect($trackIds)->toBe($expectedTrackIds);
+    } finally {
+        $yt->delete_playlist($playlistId);
+    }
+})->with('playlist sort orders');
 
 test("edit_playlist_collaboration", function () {
     $yt = ytbrowser();
